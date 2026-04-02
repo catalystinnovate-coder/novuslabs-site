@@ -1,8 +1,17 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 
-export default function Nav() {
+interface NavProps {
+  /** When true, renders with a light background (for white/light hero pages) */
+  light?: boolean;
+  /** If provided, shows a back link at the start of the nav */
+  backHref?: string;
+  backLabel?: string;
+}
+
+export default function Nav({ light = false, backHref, backLabel = "← Back to Novus Labs" }: NavProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -12,60 +21,83 @@ export default function Nav() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  // On the home page, scroll to section; on other pages, navigate to /#section
+  const productsHref = light ? "/#products" : "#products";
+  const aboutHref = light ? "/#about" : "#about";
+
+  const handleScrollOrNav = (href: string) => (e: React.MouseEvent) => {
+    if (!light && href.startsWith("#")) {
+      e.preventDefault();
+      document.getElementById(href.slice(1))?.scrollIntoView({ behavior: "smooth" });
+      setMenuOpen(false);
+    }
+  };
+
   const handleWaitlist = (e: React.MouseEvent) => {
     e.preventDefault();
     document.getElementById("waitlist")?.scrollIntoView({ behavior: "smooth" });
     setMenuOpen(false);
   };
 
-  const handleProducts = (e: React.MouseEvent) => {
-    e.preventDefault();
-    document.getElementById("products")?.scrollIntoView({ behavior: "smooth" });
-    setMenuOpen(false);
-  };
+  const darkBg = "bg-[#0a0a0a]/95 backdrop-blur-md border-b border-white/5";
+  const lightBg = "bg-white/95 backdrop-blur-md border-b border-black/5 shadow-sm";
+  const transparentDark = "bg-transparent";
+  const transparentLight = "bg-transparent";
 
-  const handleAbout = (e: React.MouseEvent) => {
-    e.preventDefault();
-    document.getElementById("about")?.scrollIntoView({ behavior: "smooth" });
-    setMenuOpen(false);
-  };
+  const scrolledClass = light
+    ? scrolled ? lightBg : transparentLight
+    : scrolled ? darkBg : transparentDark;
+
+  const textMuted = light ? "text-zinc-500 hover:text-zinc-900" : "text-white/60 hover:text-white";
+  const logoText = light ? "text-zinc-900" : "text-white";
+  const hamburgerLine = light ? "bg-zinc-900" : "bg-white";
+  const mobileMenuBg = light ? "bg-white border-b border-black/5" : "bg-[#0a0a0a] border-b border-white/5";
+  const mobileLinkText = light ? "text-zinc-600 hover:text-zinc-900" : "text-white/70 hover:text-white";
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? "bg-[#0a0a0a]/95 backdrop-blur-md border-b border-white/5"
-          : "bg-transparent"
-      }`}
-    >
+    <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolledClass}`}>
       <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-        {/* Logo */}
-        <a href="#" className="flex items-center gap-2 group">
-          <span className="w-7 h-7 rounded-md bg-brand flex items-center justify-center">
-            <span className="text-white font-black text-sm leading-none">N</span>
-          </span>
-          <span className="text-white font-bold text-lg tracking-tight">
-            Novus Labs
-          </span>
-        </a>
+        {/* Logo + optional back link */}
+        <div className="flex items-center gap-4">
+          {backHref && (
+            <Link
+              href={backHref}
+              className={`hidden sm:inline-flex items-center text-xs font-medium transition-colors ${
+                light ? "text-zinc-400 hover:text-zinc-700" : "text-white/40 hover:text-white/70"
+              }`}
+            >
+              {backLabel}
+            </Link>
+          )}
+          <Link href="/" className="flex items-center gap-2">
+            <span className="w-7 h-7 rounded-md bg-brand flex items-center justify-center">
+              <span className="text-white font-black text-sm leading-none">N</span>
+            </span>
+            <span className={`font-bold text-lg tracking-tight ${logoText}`}>
+              Novus Labs
+            </span>
+          </Link>
+        </div>
 
         {/* Desktop nav */}
         <nav className="hidden md:flex items-center gap-8">
-          <button
-            onClick={handleProducts}
-            className="text-white/60 hover:text-white text-sm font-medium transition-colors cursor-pointer"
+          <a
+            href={productsHref}
+            onClick={handleScrollOrNav(productsHref)}
+            className={`text-sm font-medium transition-colors ${textMuted}`}
           >
             Products
-          </button>
-          <button
-            onClick={handleAbout}
-            className="text-white/60 hover:text-white text-sm font-medium transition-colors cursor-pointer"
+          </a>
+          <a
+            href={aboutHref}
+            onClick={handleScrollOrNav(aboutHref)}
+            className={`text-sm font-medium transition-colors ${textMuted}`}
           >
             About
-          </button>
+          </a>
           <a
             href="mailto:support@novuslabs.co"
-            className="text-white/60 hover:text-white text-sm font-medium transition-colors"
+            className={`text-sm font-medium transition-colors ${textMuted}`}
           >
             Contact
           </a>
@@ -85,47 +117,38 @@ export default function Nav() {
             onClick={() => setMenuOpen(!menuOpen)}
             aria-label="Toggle menu"
           >
-            <span
-              className={`block h-0.5 w-5 bg-white transition-transform duration-200 ${
-                menuOpen ? "rotate-45 translate-y-2" : ""
-              }`}
-            />
-            <span
-              className={`block h-0.5 w-5 bg-white transition-opacity duration-200 ${
-                menuOpen ? "opacity-0" : ""
-              }`}
-            />
-            <span
-              className={`block h-0.5 w-5 bg-white transition-transform duration-200 ${
-                menuOpen ? "-rotate-45 -translate-y-2" : ""
-              }`}
-            />
+            <span className={`block h-0.5 w-5 transition-transform duration-200 ${hamburgerLine} ${menuOpen ? "rotate-45 translate-y-2" : ""}`} />
+            <span className={`block h-0.5 w-5 transition-opacity duration-200 ${hamburgerLine} ${menuOpen ? "opacity-0" : ""}`} />
+            <span className={`block h-0.5 w-5 transition-transform duration-200 ${hamburgerLine} ${menuOpen ? "-rotate-45 -translate-y-2" : ""}`} />
           </button>
         </div>
       </div>
 
       {/* Mobile menu */}
-      <div
-        className={`md:hidden overflow-hidden transition-all duration-300 bg-[#0a0a0a] border-b border-white/5 ${
-          menuOpen ? "max-h-64" : "max-h-0"
-        }`}
-      >
+      <div className={`md:hidden overflow-hidden transition-all duration-300 ${mobileMenuBg} ${menuOpen ? "max-h-72" : "max-h-0"}`}>
         <nav className="px-6 py-4 flex flex-col gap-4">
-          <button
-            onClick={handleProducts}
-            className="text-white/70 hover:text-white text-sm font-medium transition-colors text-left cursor-pointer"
+          {backHref && (
+            <Link href={backHref} className={`text-xs font-medium transition-colors ${mobileLinkText}`}>
+              {backLabel}
+            </Link>
+          )}
+          <a
+            href={productsHref}
+            onClick={handleScrollOrNav(productsHref)}
+            className={`text-sm font-medium transition-colors text-left ${mobileLinkText}`}
           >
             Products
-          </button>
-          <button
-            onClick={handleAbout}
-            className="text-white/70 hover:text-white text-sm font-medium transition-colors text-left cursor-pointer"
+          </a>
+          <a
+            href={aboutHref}
+            onClick={handleScrollOrNav(aboutHref)}
+            className={`text-sm font-medium transition-colors text-left ${mobileLinkText}`}
           >
             About
-          </button>
+          </a>
           <a
             href="mailto:support@novuslabs.co"
-            className="text-white/70 hover:text-white text-sm font-medium transition-colors"
+            className={`text-sm font-medium transition-colors ${mobileLinkText}`}
           >
             Contact
           </a>

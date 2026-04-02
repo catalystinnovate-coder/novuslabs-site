@@ -373,9 +373,7 @@ export default function Home() {
               </div>
 
               <a
-                href="https://audit.novuslabs.co"
-                target="_blank"
-                rel="noopener noreferrer"
+                href="/social-audit-pro"
                 className="inline-flex items-center justify-center gap-2 border border-zinc-200 hover:border-zinc-300 hover:bg-zinc-50 text-zinc-700 font-semibold px-6 py-3 rounded-full transition-colors text-sm w-full"
               >
                 Learn More
